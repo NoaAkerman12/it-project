@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 # Time of the first cron run on the server (UTC). Missing samples before
 # this time are not counted (they are from before the move to the server).
-monitor_from="2026-12-01 08:00"
+monitor_from="2026-12-01 08:40"
 
 # The same PATH as in our crontab
 cron_path="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
