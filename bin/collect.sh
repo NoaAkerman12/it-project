@@ -96,13 +96,16 @@ if ! ls "raw/$day/"*_ipinfo.json "raw/$day/"*_traceroute.txt > /dev/null 2>&1 \
 
         # traceroute to the same IP that curl and ipinfo used
         # (the host name if the site did not answer).
+        # The course server blocks ICMP, so we use TCP to port 443
+        # (-T -p 443), as the course staff suggested. -T needs sudo.
+        # sudo -n: never ask for a password (cron cannot type one).
         # -n: show addresses only, -q 1: one probe per hop,
         # -w 2: wait at most 2 seconds for each hop, so it cannot get stuck.
         echo "=== site: $name" >> "$tmp_traceroute"
         if [ -n "$ip" ]; then
-            traceroute -n -q 1 -w 2 "$ip" >> "$tmp_traceroute" 2>&1
+            sudo -n traceroute -T -p 443 -n -q 1 -w 2 "$ip" >> "$tmp_traceroute" 2>&1
         else
-            traceroute -n -q 1 -w 2 "$host" >> "$tmp_traceroute" 2>&1
+            sudo -n traceroute -T -p 443 -n -q 1 -w 2 "$host" >> "$tmp_traceroute" 2>&1
         fi
     done
 

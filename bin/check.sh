@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 # Time of the first cron run on the server (UTC). Missing samples before
 # this time are not counted (they are from before the move to the server).
-monitor_from="2026-12-01 08:40"
+monitor_from="2026-12-01 08:00"
 
 # The same PATH as in our crontab
 cron_path="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -296,16 +296,17 @@ if [ -n "$traceroute_file" ]; then
     else
         problem "traceroute file has $n_sections sites, expected $n_sites"
     fi
-    errors=$(grep -Ei 'not found|unknown host|cannot|permission denied|name or service|no such' "$traceroute_file")
+    errors=$(grep -Ei 'not found|unknown host|cannot|permission denied|name or service|no such|sudo|password' "$traceroute_file")
     if [ -n "$errors" ]; then
         problem "errors in the traceroute file:"
         echo "$errors" | head -5 | sed 's/^/         /'
     fi
+    # A hop answered when its line has an address and not only *
     awk '/^=== site:/ {if (name != "") print name, n; name = $3; n = 0; next}
-         /^ *[0-9]+ / {n++}
+         /^ *[0-9]+ +[0-9]/ {n++}
          END {if (name != "") print name, n}' "$traceroute_file" |
     while read -r name hops; do
-        [ "$hops" -eq 0 ] && echo "PROBLEM  traceroute: no hops for $name"
+        [ "$hops" -eq 0 ] && echo "PROBLEM  traceroute: no hop answered for $name"
     done | grep . && problems=$((problems + 1))
 else
     note "no traceroute file for today yet"
